@@ -1566,12 +1566,26 @@ $('#saveSq').onclick=async e=>{const b=e.currentTarget;
 let instEv=null;
 const instBox=$('#installBox'),instBtn=$('#installBtn'),instMsg=$('#installMsg');
 if(!standaloneNow()){
- if(isIOSnow()){instBox.hidden=false;instBtn.hidden=true;instMsg.textContent='Para instalarla en iPhone: pulsa Compartir → «Añadir a pantalla de inicio».'}
+ if(isIOSnow()){instBox.hidden=false;instBtn.hidden=false;instMsg.textContent='Ábrela como una app, con su icono en el móvil.';
+  addEventListener('load',()=>{try{if(!localStorage.getItem('iosInstallSeen'))setTimeout(()=>openIosGuide(true),2600)}catch{}})}
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instBox.hidden=false;instBtn.hidden=false;instMsg.textContent='Ábrela como una app, con su icono en el móvil.'});
 }
 function standaloneNow(){return navigator.standalone||matchMedia('(display-mode: standalone)').matches}
 function isIOSnow(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
-instBtn.onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch{}instEv=null;instBox.hidden=true};
+function iosInApp(){return /FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|Twitter|; wv\)/i.test(navigator.userAgent)}
+function openIosGuide(auto){
+ if($('#iosGuide'))return;
+ const inApp=iosInApp();
+ const d=document.createElement('div');d.id='iosGuide';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Instalar la app');
+ d.innerHTML='<div class="iosSheet"><button type="button" class="iosX" aria-label="Cerrar">✕</button><img src="icon-192.png" alt="" class="iosIcon"><h3>Instala Real Garra</h3><p class="sub">Ponla en tu pantalla de inicio y ábrela como una app.</p>'
+ +(inApp?'<p class="iosWarn">⚠️ Estás en un navegador dentro de otra app. Abre esta web en <b>Safari</b> (menú ⋯ → «Abrir en Safari») y repite.</p>'
+ :'<ol class="iosSteps"><li><span>1</span><div>Pulsa el botón <b>Compartir</b> <svg class="iosShare" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> de Safari (abajo, o arriba a la derecha en iPad).</div></li><li><span>2</span><div>Desliza hacia abajo y elige <b>«Añadir a pantalla de inicio»</b> ➕</div></li><li><span>3</span><div>Pulsa <b>«Añadir»</b>. ¡Ya tienes el icono en tu móvil!</div></li></ol>')
+ +'<button type="button" class="iosOk">Entendido</button></div>';
+ const close=()=>{d.remove();try{localStorage.setItem('iosInstallSeen','1')}catch{}};
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.iosX,.iosOk'))close()});
+ document.body.appendChild(d);
+}
+instBtn.onclick=async()=>{if(isIOSnow()&&!instEv){openIosGuide();return}if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch{}instEv=null;instBox.hidden=true};
 addEventListener('appinstalled',()=>{instBox.hidden=true;instEv=null});
 addEventListener('load',()=>{const sp=$('#splash');if(!sp||document.documentElement.classList.contains('nosplash'))return;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},1500)});
 $('#sendPush').onclick=async()=>{try{const r=await adm('/api/push/send','POST',{title:$('#pushTitle').value,body:$('#pushBody').value});$('#pushBody').value='';$('#amsg').textContent='Aviso enviado a '+r.sent+' dispositivo'+(r.sent==1?'':'s')}catch(e){$('#amsg').textContent=e.message}};

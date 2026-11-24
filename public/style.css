@@ -55,3 +55,17 @@ button.mine:disabled{opacity:1}
 .cnt{font:800 28px "Barlow Condensed",sans-serif;color:var(--gold)}
 .box{max-width:380px;margin:12vh auto;text-align:center}
 .box input{width:100%;margin:12px 0}
+/* Guía de instalación en iPhone/iPad */
+#iosGuide{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;animation:iosFade .2s}
+.iosSheet{position:relative;width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));text-align:center;animation:iosUp .25s ease-out}
+.iosSheet h3{margin:8px 0 2px;color:var(--gold);font:800 26px "Barlow Condensed",sans-serif}
+.iosIcon{width:64px;height:64px;border-radius:14px;border:2px solid var(--gold)}
+.iosX{position:absolute;top:10px;right:12px;background:none;border:0;color:var(--ink);font-size:20px;padding:6px 10px;opacity:.7}
+.iosSteps{list-style:none;margin:16px 0;padding:0;text-align:left;display:grid;gap:12px}
+.iosSteps li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.iosSteps li span{flex:0 0 28px;height:28px;border-radius:50%;background:var(--gold);color:#0d0b09;font-weight:800;display:flex;align-items:center;justify-content:center}
+.iosShare{vertical-align:-5px;color:var(--gold)}
+.iosWarn{background:var(--red);border-radius:10px;padding:10px 12px;margin:14px 0;font-size:15px}
+.iosOk{width:100%;margin-top:6px}
+@keyframes iosUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes iosFade{from{opacity:0}to{opacity:1}}
