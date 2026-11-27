@@ -9,7 +9,13 @@
   const FONT = '"Barlow Condensed",Impact,"Arial Narrow",sans-serif';
   const COL = { win: '#3ecf6e', draw: '#e2ab2c', lose: '#e0474c' };
   const st = { fmt: 'story', tipo: 'matchday', j: '', local: true, bg: 'cesped', dark: 45, frame: true, accent: '#e2ab2c', ink: '#f6eedb',
-    league: '3ª B DOMINGO TARDE · GRUPO 1', footer: '#VamosGarra', photo: '', els: [], sel: null, mvpName: '', mvpPhoto: '', prev: null };
+    league: '3ª B DOMINGO TARDE · GRUPO 1', footer: '#VamosGarra', photo: '', els: [], sel: null, mvpName: '', mvpPhoto: '', prev: null,
+    convPhoto: '', imgs: {}, conv: { por: [], def: [], med: [], del: [] } };
+  let previewing = false; // la lista de la convocatoria solo enseña las posiciones vacías en pantalla, no en la imagen final
+  const CONV_KEY = 'rgConvocatoria';
+  const CONV_SEC = [['por', 'PORTEROS'], ['def', 'DEFENSAS'], ['med', 'CENTROCAMPISTAS'], ['del', 'DELANTEROS']];
+  try { const sv = JSON.parse(localStorage.getItem(CONV_KEY) || 'null'); if (sv) for (const [k] of CONV_SEC) if (Array.isArray(sv[k])) st.conv[k] = sv[k].slice(0, 12).map(r => ({ n: String(r.n || '').slice(0, 3), name: String(r.name || '').slice(0, 20) })); } catch (e) { /* sin guardado previo */ }
+  const saveConv = () => { try { localStorage.setItem(CONV_KEY, JSON.stringify(st.conv)); } catch (e) { /* sin almacenamiento */ } };
   let built = false, drag = null, raf = 0, nid = 0;
 
   const SS = () => (typeof S !== 'undefined' ? S : { calendar: [], next: {}, crests: [] });
@@ -120,6 +126,23 @@
       st.els = els; st.sel = null;
       return Promise.all(els.filter(e => e.k === 'i').map(async e => { e.img = await getImg(e.src); }));
     }
+    if (t === 'convocatoria') { // «Convocatoria»: foto del jugador sin fondo a la izquierda y la lista por posiciones a la derecha
+      const P = story
+        ? { tt: [675, 150, 150], mt: [675, 262, 42], esc: [165, 200, 290], mla: [540, 400, 170], ph: [330, 1180, 1500], ls: [820, 365, 50], vg: [300, 1835, 96], s1: [660, 1785, 170], s2: [930, 1785, 170] }
+        : { tt: [665, 100, 104], mt: [665, 188, 34], esc: [125, 115, 190], mla: [545, 300, 120], ph: [285, 640, 880], ls: [820, 215, 30], vg: [250, 1030, 62], s1: [690, 1010, 100], s2: [830, 1010, 100] };
+      add({ k: 'i', label: 'Foto del jugador', key: 'convphoto', src: st.convPhoto, ini: 'FOTO', x: P.ph[0], y: P.ph[1], size: P.ph[2] });
+      add({ k: 'i', label: 'Escudo Real Garra', src: garra.src, ini: garra.ini, x: P.esc[0], y: P.esc[1], size: P.esc[2] });
+      add({ k: 'i', label: 'Logo liga (MLA)', key: 'convmla', src: st.imgs.convmla || '', ini: 'MLA', x: P.mla[0], y: P.mla[1], size: P.mla[2] });
+      add({ k: 'i', label: 'Patrocinador 1', key: 'convs1', src: st.imgs.convs1 || '', ini: 'LOGO', x: P.s1[0], y: P.s1[1], size: P.s1[2] });
+      add({ k: 'i', label: 'Patrocinador 2', key: 'convs2', src: st.imgs.convs2 || '', ini: 'LOGO', x: P.s2[0], y: P.s2[1], size: P.s2[2] });
+      tx('Título', 'CONVOCATORIA', P.tt[0], P.tt[1], P.tt[2], { role: 'accent', w: 800, maxW: story ? 740 : 700 });
+      const info = [m.j ? 'JORNADA ' + m.j : '', m.rival ? 'VS ' + m.rival.toUpperCase() : '', m.time ? m.time + ' H' : ''].filter(Boolean).join(' · ');
+      if (info) tx('Partido', info, P.mt[0], P.mt[1], P.mt[2], { maxW: story ? 740 : 700 });
+      add({ k: 'g', label: 'Lista de convocados', x: P.ls[0], y: P.ls[1], size: P.ls[2] });
+      tx('¡Vamos Garra!', '¡VAMOS GARRA!', P.vg[0], P.vg[1], P.vg[2], { role: 'accent', maxW: story ? 520 : 400 });
+      st.els = els; st.sel = null;
+      return Promise.all(els.filter(e => e.k === 'i').map(async e => { e.img = await getImg(e.src); }));
+    }
     const res = t === 'resultado';
     const cs = story ? 330 : (res ? 210 : 260), cy = story ? (res ? 800 : 860) : (res ? 350 : 480);
     const ax = story ? 265 : (res ? 190 : 250), bx = W - ax;
@@ -180,7 +203,7 @@
     brush(c, w + 70, story ? 40 : 20, w * .24, story ? 44 : 34, Math.PI - .45, .95, 3); brush(c, w + 90, story ? 105 : 78, w * .16, story ? 22 : 16, Math.PI - .45, .7, 4);
     brush(c, w + 70, h - (story ? 80 : 60), w * .5, story ? 62 : 48, Math.PI + .5, .95, 5); brush(c, w + 90, h - (story ? 190 : 140), w * .34, 26, Math.PI + .5, .7, 6);
     brush(c, -70, h - (story ? 70 : 50), w * .45, story ? 56 : 44, -.5, .9, 8);
-    brush(c, w * .22, u1, w * .56, story ? 20 : 15, -.025, 1, 9); brush(c, w * .2, u2, w * .6, story ? 18 : 13, -.02, 1, 10);
+    if (st.tipo !== 'convocatoria') { brush(c, w * .22, u1, w * .56, story ? 20 : 15, -.025, 1, 9); brush(c, w * .2, u2, w * .6, story ? 18 : 13, -.02, 1, 10); }
   }
   function drawBg(c, w, h) {
     if (st.bg === 'mvp') { drawMvpBg(c, w, h); if (st.frame) { c.strokeStyle = st.accent; c.lineWidth = 6; c.strokeRect(34, 34, w - 68, h - 68); } return; }
@@ -200,7 +223,34 @@
     }
     if (st.frame) { c.strokeStyle = st.accent; c.lineWidth = 6; c.strokeRect(34, 34, w - 68, h - 68); }
   }
+  function drawList(c, e) { // lista de convocados: cada posición con su franja de pincel y debajo «dorsal  NOMBRE»
+    const s = e.size, hf = '800 ' + Math.round(s * .9) + 'px ' + FONT, rf = '800 ' + s + 'px ' + FONT;
+    const secs = CONV_SEC.map(([k, t]) => ({ t: '• ' + t + ' •', rows: (st.conv[k] || []).filter(r => r.n || r.name) })).filter(q => previewing || q.rows.length);
+    c.save(); c.textBaseline = 'middle';
+    c.font = rf; let dn = s * .9, nm = 0;
+    secs.forEach(q => q.rows.forEach(r => { dn = Math.max(dn, c.measureText(r.n || '').width); nm = Math.max(nm, c.measureText((r.name || '').toUpperCase()).width); }));
+    const gap = s * .45, rowsW = Math.max(dn + gap + nm, s * 4);
+    c.font = hf; const hw = secs.map(q => c.measureText(q.t).width + s * 1.5), W = Math.max(rowsW, ...hw, 10);
+    const rowsL = e.x - rowsW / 2, rnd1 = rnd(11); let y = e.y;
+    secs.forEach((q, qi) => {
+      const hh = s * 1.3, w = hw[qi], x0 = e.x - w / 2, j = () => (rnd1() - .5) * s * .12;
+      c.globalAlpha = q.rows.length ? 1 : .45;
+      c.fillStyle = st.accent; c.beginPath(); c.moveTo(x0 + s * .15, y + j()); c.lineTo(x0 + w * .5, y + j()); c.lineTo(x0 + w, y + hh * .06 + j());
+      c.lineTo(x0 + w - s * .12, y + hh * .55); c.lineTo(x0 + w + s * .05, y + hh + j()); c.lineTo(x0 + w * .5, y + hh + j()); c.lineTo(x0, y + hh * .94 + j()); c.lineTo(x0 + s * .1, y + hh * .5); c.closePath(); c.fill();
+      c.fillStyle = '#1b1204'; c.font = hf; c.textAlign = 'center'; c.fillText(q.t, e.x, y + hh / 2 + s * .03);
+      y += hh + s * .25;
+      q.rows.forEach(r => {
+        c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = s * .14; c.shadowOffsetY = s * .03; c.font = rf;
+        c.textAlign = 'center'; c.fillStyle = st.accent; c.fillText(r.n || '', rowsL + dn / 2, y + s * .65);
+        c.textAlign = 'left'; c.fillStyle = st.ink; c.fillText((r.name || '').toUpperCase(), rowsL + dn + gap, y + s * .65);
+        y += s * 1.3;
+      });
+      c.shadowColor = 'transparent'; c.globalAlpha = 1; y += s * .55;
+    });
+    c.restore(); e._b = { x: e.x - W / 2, y: e.y, w: W, h: Math.max(y - e.y - s * .55, 20) };
+  }
   function drawEl(c, e) {
+    if (e.k === 'g') { drawList(c, e); return; }
     const col = e.color || (e.role === 'accent' ? st.accent : st.ink);
     if (e.k === 't') {
       const lines = String(e.text || '').split('\n'); let size = e.size;
@@ -225,7 +275,7 @@
   function paint(cv, preview) {
     const f = FM[st.fmt]; if (cv.width !== f.w) cv.width = f.w; if (cv.height !== f.h) cv.height = f.h;
     const c = cv.getContext('2d'); c.clearRect(0, 0, f.w, f.h);
-    drawBg(c, f.w, f.h); st.els.forEach(e => drawEl(c, e));
+    previewing = !!preview; drawBg(c, f.w, f.h); st.els.forEach(e => drawEl(c, e)); previewing = false;
     if (preview) {
       if (drag && drag.snapX) { c.save(); c.strokeStyle = '#ff4fa3'; c.lineWidth = 3; c.setLineDash([14, 10]); c.beginPath(); c.moveTo(f.w / 2, 0); c.lineTo(f.w / 2, f.h); c.stroke(); c.restore(); }
       const e = st.els.find(x => x.id === st.sel);
@@ -251,12 +301,19 @@
     if (!e) return;
     $('#igTxtRow').hidden = e.k !== 't'; $('#igColRow').hidden = e.k !== 't'; $('#igImgRow').hidden = e.k !== 'i';
     if (e.k === 't') { $('#igTxt').value = e.text; $('#igCol').value = e.color || (e.role === 'accent' ? st.accent : st.ink); }
-    $('#igSize').min = e.k === 't' ? 20 : SZ.min; $('#igSize').max = e.k === 't' ? 420 : SZ.max; $('#igSize').value = e.size;
+    $('#igSize').min = e.k === 'i' ? SZ.min : 20; $('#igSize').max = e.k === 'i' ? SZ.max : e.k === 'g' ? 120 : 420; $('#igSize').value = e.size;
   }
-  function look(prev, now) { // al entrar en «MVP» se pone su fondo naranja; al salir se devuelve lo que había
-    if (now === 'mvp' && prev !== 'mvp') { st.prev = { bg: st.bg, accent: st.accent, frame: st.frame }; st.bg = 'mvp'; st.accent = '#f59e1b'; st.frame = false; }
-    else if (prev === 'mvp' && now !== 'mvp' && st.prev) { Object.assign(st, st.prev); st.prev = null; }
-    $('#igBg').value = st.bg; $('#igAcc').value = st.accent; $('#igFrame').checked = st.frame; $('#igMvpRow').hidden = now !== 'mvp';
+  function look(prev, now) { // «MVP» y «Convocatoria» usan el fondo negro y naranja; al salir se devuelve lo que había
+    const sp = x => x === 'mvp' || x === 'convocatoria';
+    if (sp(now) && !sp(prev)) { st.prev = { bg: st.bg, accent: st.accent, frame: st.frame }; st.bg = 'mvp'; st.accent = now === 'mvp' ? '#f59e1b' : '#f5b21b'; st.frame = false; }
+    else if (sp(prev) && !sp(now) && st.prev) { Object.assign(st, st.prev); st.prev = null; }
+    $('#igBg').value = st.bg; $('#igAcc').value = st.accent; $('#igFrame').checked = st.frame; $('#igMvpRow').hidden = now !== 'mvp'; $('#igConvRow').hidden = now !== 'convocatoria';
+  }
+  function renderConv() { // las cuatro posiciones con sus filas «dorsal + nombre»
+    const box = $('#igConvList'); if (!box) return;
+    box.innerHTML = CONV_SEC.map(([k, t]) => `<h3>${t[0] + t.slice(1).toLowerCase()}</h3>` + st.conv[k].map((r, i) =>
+      `<div class="row"><input class="cvN" data-k="${k}" data-i="${i}" inputmode="numeric" maxlength="3" placeholder="Nº" value="${String(r.n).replace(/[<>&"]/g, '')}" style="width:62px"><input class="cvT" data-k="${k}" data-i="${i}" list="igMvpList" maxlength="20" placeholder="Nombre" value="${String(r.name).replace(/[<>&"]/g, '')}" style="flex:1;min-width:0" autocomplete="off"><button type="button" class="ghost cvX" data-k="${k}" data-i="${i}" aria-label="Quitar">✕</button></div>`).join('') +
+      `<div class="row"><button type="button" class="ghost cvA" data-k="${k}">+ Añadir a ${t.toLowerCase()}</button></div>`).join('');
   }
   function fillPlayers() { const dl = $('#igMvpList'); if (dl) dl.innerHTML = (SS().players || []).map(p => `<option value="${String(p.name).replace(/[<>&"]/g, '')}">`).join(''); }
   async function rebuild() { say('Preparando…'); await build(); fillSel(); redraw(); say(''); }
@@ -278,7 +335,7 @@
 <div class="igc">
  <h3>Qué quieres subir</h3>
  <div class="row"><select id="igFmt" aria-label="Formato"><option value="story">Historia · 9:16 vertical</option><option value="post">Publicación · 1:1 cuadrada</option></select>
- <select id="igTipo" aria-label="Tipo"><option value="matchday">Matchday</option><option value="resultado">Resultado</option><option value="proximo">Próximo partido</option><option value="mvp">MVP del partido</option></select></div>
+ <select id="igTipo" aria-label="Tipo"><option value="matchday">Matchday</option><option value="resultado">Resultado</option><option value="proximo">Próximo partido</option><option value="mvp">MVP del partido</option><option value="convocatoria">Convocatoria</option></select></div>
  <div class="row"><select id="igJ" aria-label="Partido"></select><select id="igLocal" aria-label="Local o visitante"><option value="1">Real Garra juega de local</option><option value="0">Real Garra juega de visitante</option></select></div>
  <div class="row"><input id="igLeague" placeholder="Cabecera" maxlength="60" style="flex:1"><input id="igFoot" placeholder="Pie (hashtag…)" maxlength="40"></div>
  <div id="igMvpRow" hidden>
@@ -286,6 +343,12 @@
   <div class="row"><label>Foto del MVP: <input id="igMvpPhoto" type="file" accept="image/*"></label></div>
   <div class="row"><label><input id="igAutoCut" type="checkbox" checked> Quitar el fondo automáticamente</label></div>
   <p class="sub" style="font-size:14px;margin:0">Al subir la foto se le quita el fondo solo (la primera vez tarda más porque descarga el recortador; hace falta internet). Luego la puedes mover y cambiar de tamaño. Para el partido, elige la jornada arriba.</p>
+ </div>
+ <div id="igConvRow" hidden>
+  <div class="row"><label>Foto del jugador: <input id="igCvPhoto" type="file" accept="image/*"></label></div>
+  <div class="row"><label><input id="igCvAutoCut" type="checkbox" checked> Quitar el fondo automáticamente</label></div>
+  <p class="sub" style="font-size:14px;margin:0">Escribe dorsal y nombre en cada posición (se guardan en este dispositivo para la próxima convocatoria). La foto se recorta sola (la 1ª vez descarga el recortador; hace falta internet). Los círculos «MLA» y «LOGO» son para los logos: tócalos en la imagen y usa «Cambiar imagen», o bórralos si no los quieres.</p>
+  <div id="igConvList"></div>
  </div>
  <h3>Fondo y colores</h3>
  <div class="row"><select id="igBg" aria-label="Fondo"><option value="cesped">Césped</option><option value="negro">Negro y dorado</option><option value="rojo">Rojo Garra</option><option value="foto">Mi foto</option><option value="mvp">Negro y naranja (MVP)</option></select>
@@ -368,7 +431,7 @@
     $('#igTxt').oninput = e => { const el = st.els.find(x => x.id === st.sel); if (el) { el.text = e.target.value; redraw(); } };
     $('#igSize').oninput = e => { const el = st.els.find(x => x.id === st.sel); if (el) { el.size = +e.target.value; redraw(); } };
     $('#igCol').oninput = e => { const el = st.els.find(x => x.id === st.sel); if (el) { el.color = e.target.value; redraw(); } };
-    $('#igImgFile').onchange = async e => { const el = st.els.find(x => x.id === st.sel), u = await pickFile(e.target); if (!el || !u) return; el.src = u; el.img = await getImg(u); redraw(); };
+    $('#igImgFile').onchange = async e => { const el = st.els.find(x => x.id === st.sel), u = await pickFile(e.target); if (!el || !u) return; el.src = u; el.img = await getImg(u); if (el.key === 'convphoto') st.convPhoto = u; else if (el.key) st.imgs[el.key] = u; redraw(); };
     $('#igDel').onclick = () => { if (!st.sel) { say('Toca primero un elemento.'); return; } st.els = st.els.filter(x => x.id !== st.sel); st.sel = null; fillSel(); redraw(); };
     $('#igAddT').onclick = () => { const f = FM[st.fmt], e = { id: 'e' + (++nid), k: 't', label: 'Texto nuevo', text: 'TEXTO', x: f.w / 2, y: f.h / 2, size: 80, role: 'ink', color: null }; st.els.push(e); st.sel = e.id; fillSel(); redraw(); };
     $('#igAddI').onchange = async e => { const u = await pickFile(e.target); if (!u) return; const f = FM[st.fmt], el = { id: 'e' + (++nid), k: 'i', label: 'Imagen nueva', src: u, img: await getImg(u), x: f.w / 2, y: f.h / 2, size: 300, role: 'ink', color: null }; st.els.push(el); st.sel = el.id; fillSel(); redraw(); };
@@ -385,7 +448,28 @@
     $('#igCut').onclick = async () => {
       const el = selEl(); if (!el || el.k !== 'i') { say('Toca primero una imagen.'); return; }
       const cut = await cutImage(el.src); if (!cut) return;
-      el.src = cut; el.img = await getImg(cut); if (el.key === 'mvpphoto') st.mvpPhoto = cut; redraw();
+      el.src = cut; el.img = await getImg(cut); if (el.key === 'mvpphoto') st.mvpPhoto = cut; else if (el.key === 'convphoto') st.convPhoto = cut; else if (el.key) st.imgs[el.key] = cut; redraw();
+    };
+    renderConv();
+    $('#igConvList').oninput = ev => {
+      const t = ev.target, k = t.dataset.k, i = +t.dataset.i, r = k && st.conv[k] && st.conv[k][i]; if (!r) return;
+      if (t.classList.contains('cvN')) r.n = t.value.replace(/\D/g, '').slice(0, 3); else if (t.classList.contains('cvT')) r.name = t.value;
+      saveConv(); redraw();
+    };
+    $('#igConvList').onclick = ev => {
+      const t = ev.target.closest('button'); if (!t) return; const k = t.dataset.k;
+      if (t.classList.contains('cvA') && st.conv[k].length < 12) { st.conv[k].push({ n: '', name: '' }); renderConv(); const l = $('#igConvList').querySelectorAll('.cvN[data-k=' + k + ']'); if (l.length) l[l.length - 1].focus(); }
+      else if (t.classList.contains('cvX')) { st.conv[k].splice(+t.dataset.i, 1); renderConv(); }
+      else return;
+      saveConv(); redraw();
+    };
+    $('#igCvPhoto').onchange = async e => {
+      const u = await pickFile(e.target); if (!u) return;
+      const put = async url => { st.convPhoto = url; const el = st.els.find(x => x.key === 'convphoto'); if (el) { el.src = url; el.img = await getImg(url); } redraw(); };
+      await put(u);
+      if (!$('#igCvAutoCut').checked) return;
+      const cut = await cutImage(u);
+      if (cut && st.convPhoto === u) await put(cut);
     };
     $('#igReset').onclick = rebuild;
     const name = () => 'garra-' + st.tipo + '-' + (st.fmt === 'story' ? 'historia' : 'post') + (st.j ? '-J' + st.j : '') + '.png';
