@@ -556,7 +556,8 @@ app.put('/api/squad', admin, async (req, res) => {
       else if (/^data:image\/(?:png|jpeg|webp);base64,/.test(p.photo) && p.photo.length <= 400000) { photo = p.photo; photoV = Date.now(); }
       else return bad(res, 'Foto no válida en ' + name + ' (máximo ~300 KB)');
     }
-    out.push({ id: prev.id || db.nextId++, n, name, x: clamp(p.x, 50), y: clamp(p.y, 50), c: !!p.c, goals, conceded, quote, photo, photoV });
+    const pos = ['POR', 'DEF', 'MED', 'DEL', 'BAN'].includes(p.pos) ? p.pos : ''; // posición en la vista de fichas ('' = automática según la altura en el campo)
+    out.push({ id: prev.id || db.nextId++, n, name, x: clamp(p.x, 50), y: clamp(p.y, 50), c: !!p.c, goals, conceded, quote, photo, photoV, pos });
   }
   { // Dos jugadores con el mismo nombre (aunque cambien mayúsculas/acentos/espacios) rompen los mercados de goleador y amarilla de GarraBet y la Porra
     const seen = new Set();

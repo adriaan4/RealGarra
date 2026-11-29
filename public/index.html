@@ -213,19 +213,17 @@ button.neg{background:var(--red);border-color:var(--red);color:var(--ink)}
 .calA input{width:100%}
 .sqRow{display:grid;gap:8px}
 .sqTop{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center}
-.sqBot{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.sqpos{grid-column:1/-1;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.sqBot label{display:none!important}
+.sqBot{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 .sqBot label,.sqc{display:flex;align-items:center;gap:6px;font-size:15px;opacity:.9}
 .sqBot input{width:100%}
 .sqm{text-transform:uppercase}
 .sqc input{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--gold)}
-.sqHead{text-align:center;margin-bottom:6px}
+.sqHead{text-align:center;margin-bottom:18px}
 .sqHead h1{font-style:italic;letter-spacing:1px;font-size:clamp(34px,10vw,54px);line-height:1.05;text-shadow:0 0 24px rgba(226,171,44,.35)}
 .sqHead p{margin:2px 0 0;opacity:.75;font-size:15px}
 /* Ficha de jugador */
-.pl{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.pl:hover i,.pl:focus-visible i{transform:scale(1.12)}
-.pl i{transition:transform .12s}
-.pl:focus-visible{outline:none}
 #plDlg{padding:0;width:min(88vw,340px);background:linear-gradient(180deg,#2a1d0c,var(--card) 60%);overflow:hidden}
 .fch{position:relative;padding:14px 16px 16px;text-align:center}
 .fch .x{position:absolute;right:8px;top:8px;width:34px;height:34px;padding:0;border-radius:50%;line-height:1;font-size:18px;background:transparent;color:var(--ink);border-color:var(--line)}
@@ -243,12 +241,72 @@ button.neg{background:var(--red);border-color:var(--red);color:var(--ink)}
 .sqExtra input.sqq{width:100%;grid-column:1/-1}
 .sqPh{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sqPh img{height:56px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#0d0b09}
-#pitch{position:relative;width:100%;max-width:460px;margin:12px auto 0;aspect-ratio:983/1600;border-radius:16px;overflow:hidden;border:3px solid var(--gold);background:#1d5f27 url(campo-plantilla.jpg) center/100% 100% no-repeat;container-type:inline-size;box-shadow:0 14px 40px rgba(0,0,0,.55)}
-.pl{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:25%;pointer-events:auto;cursor:pointer}
-.pl i{position:relative;display:grid;place-items:center;font-style:normal;font-weight:800;font-family:"Barlow Condensed",Impact,sans-serif;line-height:1;width:27px;height:27px;font-size:15px;width:max(27px,8.2cqw);height:max(27px,8.2cqw);font-size:max(15px,4.7cqw);border-radius:50%;background:var(--gold);color:#0d0b09;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.65)}
-.pl span{margin-top:3px;max-width:100%;white-space:nowrap;font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.1;letter-spacing:.3px;color:#fff;background:rgba(10,8,6,.72);padding:1px 7px;border-radius:99px;font-size:12px;font-size:max(12px,3.9cqw)}
-.pl.cap i::after{content:"C";position:absolute;right:-7px;top:-7px;display:grid;place-items:center;width:15px;height:15px;font-size:10px;width:max(15px,4.4cqw);height:max(15px,4.4cqw);font-size:max(10px,2.9cqw);border-radius:50%;background:var(--red);color:#fff;border:1.5px solid #fff}
 .sqEmpty{text-align:center;opacity:.7}
+/* ---- Plantilla: vista fichas (por líneas) + banquillo ---- */
+#plantilla{position:relative}
+.sqHead .sqCrest{display:block;width:96px;height:96px;object-fit:contain;margin:0 auto 4px;filter:drop-shadow(0 0 18px rgba(226,171,44,.45))}
+.sqHead h1{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--gold)}
+.sqHead h1::before,.sqHead h1::after{content:"";flex:0 1 70px;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
+.sqHead h1::after{background:linear-gradient(270deg,transparent,var(--gold))}
+.sqLine{position:relative;margin:0 0 16px;padding:52px 14px 16px;border:2px solid rgba(226,171,44,.55);border-radius:18px;background:linear-gradient(135deg,rgba(226,171,44,.10),rgba(13,11,9,.0) 35%),linear-gradient(180deg,#17120d,#0f0c09);box-shadow:inset 0 0 30px rgba(0,0,0,.6)}
+.sqLine>h2{position:absolute;left:12px;top:12px;margin:0;padding:3px 22px 3px 14px;background:var(--gold);color:#0d0b09;font:italic 800 22px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.5px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.sqGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.sqCard{position:relative;display:flex;min-width:0;cursor:pointer;border:2px solid var(--gold);border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#2b2114,#120e0a 60%);box-shadow:0 6px 18px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s;text-align:left}
+.sqCard:hover,.sqCard:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 16px rgba(226,171,44,.35);outline:none}
+.sqCard .sqPic{flex:0 0 42%;background:#0d0b09 center top/cover no-repeat;display:grid;place-items:center}
+.sqCard .sqPic img{width:60%;opacity:.3}
+.sqCard .sqInf{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:10px 12px;gap:6px}
+.sqNm{display:flex;align-items:baseline;gap:8px;min-width:0;padding-bottom:6px;border-bottom:1px solid rgba(226,171,44,.45);font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;text-transform:uppercase}
+.sqNm b{color:var(--gold);font-size:40px;line-height:.9}
+.sqNm span{font-size:24px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sqNm em{font-style:normal;flex:0 0 auto;background:var(--red);color:#fff;border:1.5px solid #fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:13px;align-self:center}
+.sqQ{margin:0;font:italic 600 16px/1.2 "Barlow Condensed",sans-serif;text-align:center;opacity:.9;overflow-wrap:anywhere;padding-bottom:6px;border-bottom:1px solid rgba(226,171,44,.45)}
+.sqQ.e{opacity:.45}
+.sqSt{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font:600 16px "Barlow Condensed",sans-serif}
+.sqSt b{color:var(--gold)}
+.sqSt span+span{padding-left:12px;border-left:1px solid rgba(226,171,44,.5)}
+.sqCard.h{width:100%;max-width:340px;min-height:140px}
+.sqCard.v{flex-direction:column;width:calc((100% - 60px)/6);min-width:140px;max-width:180px}
+.sqCard.v .sqPic{flex:0 0 auto;aspect-ratio:1/1}
+.sqCard.v .sqInf{padding:0 8px 10px;margin-top:-34px;position:relative;background:linear-gradient(180deg,transparent,#120e0a 34px)}
+.sqCard.v .sqNm{justify-content:center}
+.sqCard.v .sqNm{gap:6px}.sqCard.v .sqNm b{font-size:32px}.sqCard.v .sqNm span{font-size:clamp(15px,1.6vw,20px)}
+.sqCard.v .sqQ{font-size:14px}
+/* Banquillo */
+.sqBench{margin:6px 0 10px;padding:12px 14px 0;position:relative;border:2px solid rgba(226,171,44,.35);border-radius:18px;background:linear-gradient(180deg,#14100c,#0d0b09)}
+.sqBench>h2{margin:0 0 10px;line-height:1.2;font:italic 800 21px "Barlow Condensed",sans-serif;color:var(--gold);letter-spacing:.5px}
+.sqBench>h2 small{font:500 14px Barlow,sans-serif;font-style:normal;color:var(--ink);opacity:.6;margin-left:8px;white-space:nowrap}
+.bnRow{display:flex;justify-content:center;align-items:flex-start;gap:18px;flex-wrap:wrap;padding:6px 0 0;position:relative;z-index:1}
+.bnP{display:flex;flex-direction:column;align-items:center;gap:4px;width:auto;min-width:80px;max-width:130px;cursor:pointer;background:none;border:0;padding:0;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.bnP .av{width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#0d0b09 center top/cover no-repeat;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.6);transition:transform .12s}
+.bnP .av img{width:62%;opacity:.35}
+.bnP:hover .av,.bnP:focus-visible .av{transform:scale(1.08)}
+.bnP:focus-visible{outline:none}
+.bnP b{font:800 17px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;text-align:center;max-width:100%}
+.bnP b i{display:block;font-size:15px}
+.bnP b i{font-style:normal;color:var(--gold);margin-right:4px}
+.bnP small{font:600 12px Barlow,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--gold);opacity:.85}
+.bnSeat{height:22px;margin:4px -14px 0;border-radius:0 0 16px 16px;background:repeating-linear-gradient(90deg,#3a2a14 0 46px,#2a1e0e 46px 50px);border-top:3px solid #5a4220}
+@media(max-width:640px){
+ .sqCard.h{max-width:none;min-height:128px}
+ .sqCard.v{width:calc((100% - 12px)/2);min-width:0;max-width:none}
+ .sqLine{padding:50px 10px 12px}
+ .sqNm b{font-size:34px}.sqNm span{font-size:22px}
+ .sqHead h1{font-size:clamp(28px,8.4vw,40px);gap:8px;white-space:nowrap}
+ .sqHead h1::before,.sqHead h1::after{flex-basis:14px}
+ .sqHead .sqCrest{width:76px;height:76px}
+ .sqLine>h2{font-size:19px}
+ .sqBench>h2{font-size:18px;text-align:center}
+ .bnRow{gap:10px 14px}
+ .bnP{min-width:0;width:calc((100% - 14px)/2)}
+ .bnP .av{width:58px;height:58px}
+ .bnP b{font-size:15px;white-space:nowrap}
+ .bnP small{font-size:10.5px;letter-spacing:.5px;text-align:center}
+ .sqSt{font-size:15px;gap:2px 8px}
+ .sqCard.h .sqSt{flex-direction:column;align-items:center}
+ .sqCard.h .sqSt span+span{padding-left:0;border-left:0}
+}
+@media(min-width:420px) and (max-width:640px){.sqCard.v{width:calc((100% - 24px)/3)}}
 @media(max-width:640px){
  body{font-size:16px}
  main{padding:16px 12px calc(70px + env(safe-area-inset-bottom,0px))}
@@ -280,7 +338,6 @@ button.neg{background:var(--red);border-color:var(--red);color:var(--ink)}
  .cal td.ch::before{content:"🕒 "}.cal td.cf::before{content:"📍 "}
  .cal tr.next{border-color:var(--gold);background:#2a1d0c}
  .cal tr.next td,.cal tr.next td:first-child{background:none;border-left:0}
- #pitch{border-width:2px;border-radius:14px}
 }
 @media(max-width:360px){nav a{font-size:18px;padding:6px 10px}.units{gap:8px}}
 
@@ -737,8 +794,8 @@ dialog button{min-height:48px}
 </section>
 
 <section id="plantilla" hidden>
- <div class="sqHead"><h1>PLANTILLA OFICIAL</h1><p>Real Garra Balonpié</p></div>
- <div id="pitch" role="img" aria-label="Plantilla oficial colocada sobre el campo"></div>
+ <div class="sqHead"><img class="sqCrest" src="escudo.png" alt=""><h1>PLANTILLA OFICIAL</h1><p>Real Garra Balonpié</p></div>
+ <div id="sqLista"></div>
 </section>
 
 <section id="patrocinadores" hidden><h1>Patrocinadores</h1>
@@ -1529,13 +1586,23 @@ $('#gbShareBtn').onclick=async()=>{if(!gbBlob)return;const f=new File([gbBlob],g
  $('#gbDlBtn').click()};
 // ---- Plantilla oficial: jugadores colocados sobre el césped (vertical) + editor en Admin ----
 let squadDirty=false;
+// Cuerpo técnico y utilleros: no salen en las líneas, van a su propio bloque (también se puede forzar con "Posición" en Admin)
+const SQ_BENCH=/^(MANAS|MALQ|MARQUEZAR|GALOCH|MISTER)/;
+const SQ_POS=[['POR','Porteros'],['DEF','Defensas'],['MED','Centrocampistas'],['DEL','Delanteros']];
+function sqPos(p){if(p.pos)return p.pos;const n=nrm(p.name);if(SQ_BENCH.test(n))return'BAN';if(n==='ANTONIO')return'POR';const y=+p.y;return y>=150?'POR':y>=115?'DEF':y>=75?'MED':'DEL'}
+const sqPicUrl=p=>p.hasPhoto&&p.id?`/api/squad-photo/${p.id}?v=${p.photoV||0}`:'';
+function sqCard(p,k,v){const u=sqPicUrl(p),gk=sqPos(p)==='POR'||nrm(p.name)==='ANTONIO';
+ return `<div class="sqCard ${v?'v':'h'}" data-pl="${k}" role="button" tabindex="0" aria-label="Ver ficha de ${esc(p.name)}"><div class="sqPic"${u?` style="background-image:url('${u}')"`:''}>${u?'':'<img src="escudo.png" alt="">'}</div><div class="sqInf"><div class="sqNm"><b>${esc(p.n)}</b><span>${esc(p.name)}</span>${p.c?'<em title="Capitán">C</em>':''}</div><p class="sqQ${p.quote?'':' e'}">${p.quote?'“'+esc(p.quote)+'”':'“Frase del jugador”'}</p><div class="sqSt"><span>⚽ Goles: <b>${esc(p.goals||0)}</b></span>${gk?`<span>🧤 Encajados: <b>${esc(p.conceded||0)}</b></span>`:''}</div></div></div>`}
+function sqBench(list){if(!list.length)return'';
+ return `<div class="sqBench"><h2>📋 CUERPO TÉCNICO Y UTILLEROS</h2><div class="bnRow">${list.map(({p,k})=>{const u=sqPicUrl(p),mr=/^MISTER/.test(nrm(p.name));
+  return `<button type="button" class="bnP" data-pl="${k}" aria-label="Ver ficha de ${esc(p.name)}"><span class="av"${u?` style="background-image:url('${u}')"`:''}>${u?'':'<img src="escudo.png" alt="">'}</span><b>${!mr&&p.n!==''&&p.n!=null?`<i>${esc(p.n)}</i>`:''}${esc(p.name)}</b><small>${mr?'Entrenador':'Cuerpo técnico'}</small></button>`}).join('')}</div><div class="bnSeat"></div></div>`}
 function renderSquad(){
- const sq=S.squad||[];
- $('#pitch').innerHTML=sq.map((p,k)=>`<div class="pl${p.c?' cap':''}" data-pl="${k}" role="button" tabindex="0" aria-label="Ver ficha de ${esc(p.name)}" style="left:${(p.x/2).toFixed(2)}%;top:${(p.y/2).toFixed(2)}%"><i>${esc(p.n)}</i><span>${esc(p.name)}${p.c?' (C)':''}</span></div>`).join('');
- $('#pitch').setAttribute('aria-label','Plantilla oficial: '+sq.map(p=>p.n+' '+p.name+(p.c?' (capitán)':'')).join(', '));
+ const sq=S.squad||[],all=sq.map((p,k)=>({p,k,pos:sqPos(p)})),field=all.filter(o=>o.pos!=='BAN'),bench=all.filter(o=>o.pos==='BAN').sort((a,b)=>/^MISTER/.test(nrm(b.p.name))-/^MISTER/.test(nrm(a.p.name))); // el míster, el primero
+ $('#sqLista').innerHTML=(SQ_POS.map(([c,t])=>{const g=field.filter(o=>o.pos===c).sort((a,b)=>(+a.p.x)-(+b.p.x));if(!g.length)return'';const v=g.length>3;
+   return `<div class="sqLine"><h2>• ${t.toUpperCase()} •</h2><div class="sqGrid">${g.map(({p,k})=>sqCard(p,k,v)).join('')}</div></div>`}).join('')||'<p class="sqEmpty">Todavía no hay plantilla cargada.</p>')+sqBench(bench);
  const ad=$('#adminSquad');if(!ad)return;
  if(!squadDirty&&!ad.contains(document.activeElement))ad.innerHTML=sq.map(sqRow).join('')||'<p>No hay jugadores.</p>'}
-const sqRow=(p={n:'',name:'',x:100,y:100,c:false})=>`<div class="pv sqRow" data-id="${esc(p.id||'')}"><div class="sqTop"><input class="sqn" type="number" inputmode="numeric" min="0" max="99" placeholder="Nº" value="${esc(p.n)}" aria-label="Dorsal"><input class="sqm" maxlength="14" placeholder="Nombre" value="${esc(p.name)}" aria-label="Nombre"><label class="sqc"><input type="radio" name="sqcap"${p.c?' checked':''}> C</label></div><div class="sqBot"><label>↔<input class="sqx" type="number" inputmode="decimal" min="0" max="200" value="${esc(p.x)}" aria-label="Izquierda a derecha"></label><label>↕<input class="sqy" type="number" inputmode="decimal" min="0" max="200" value="${esc(p.y)}" aria-label="Arriba a abajo"></label><button type="button" class="ghost" data-sqdel>Quitar</button></div><div class="sqExtra"><label>⚽<input class="sqg" type="number" inputmode="numeric" min="0" max="999" value="${esc(p.goals||0)}" aria-label="Goles anotados"></label><span style="font-size:15px;opacity:.8">goles anotados</span>${nrm(p.name)==='ANTONIO'?`<label>🧤<input class="sqe" type="number" inputmode="numeric" min="0" max="999" value="${esc(p.conceded||0)}" aria-label="Goles encajados"></label><span style="font-size:15px;opacity:.8">goles encajados</span>`:''}<input class="sqq" maxlength="140" placeholder="Frase para su ficha" value="${esc(p.quote||'')}" aria-label="Frase"><div class="sqPh"><img class="sqpi" alt=""${p.id&&p.hasPhoto?` src="/api/squad-photo/${esc(p.id)}?v=${esc(p.photoV||0)}"`:' hidden'}><button type="button" class="ghost" data-sqph>📷 Foto</button><button type="button" class="ghost" data-sqphdel${p.id&&p.hasPhoto?'':' hidden'}>Quitar foto</button><input class="sqf" type="file" accept="image/*" hidden></div></div></div>`;
+const sqRow=(p={n:'',name:'',x:100,y:100,c:false})=>`<div class="pv sqRow" data-id="${esc(p.id||'')}"><div class="sqTop"><input class="sqn" type="number" inputmode="numeric" min="0" max="99" placeholder="Nº" value="${esc(p.n)}" aria-label="Dorsal"><input class="sqm" maxlength="14" placeholder="Nombre" value="${esc(p.name)}" aria-label="Nombre"><label class="sqc"><input type="radio" name="sqcap"${p.c?' checked':''}> C</label><select class="sqpos" aria-label="Posición en la plantilla">${[['','Posición: auto'],['POR','Portero'],['DEF','Defensa'],['MED','Centrocampista'],['DEL','Delantero'],['BAN','Cuerpo técnico / utillero']].map(([v,t])=>`<option value="${v}"${(p.pos||'')===v?' selected':''}>${t}</option>`).join('')}</select></div><div class="sqBot"><label>↔<input class="sqx" type="number" inputmode="decimal" min="0" max="200" value="${esc(p.x)}" aria-label="Izquierda a derecha"></label><label>↕<input class="sqy" type="number" inputmode="decimal" min="0" max="200" value="${esc(p.y)}" aria-label="Arriba a abajo"></label><button type="button" class="ghost" data-sqdel>Quitar</button></div><div class="sqExtra"><label>⚽<input class="sqg" type="number" inputmode="numeric" min="0" max="999" value="${esc(p.goals||0)}" aria-label="Goles anotados"></label><span style="font-size:15px;opacity:.8">goles anotados</span>${nrm(p.name)==='ANTONIO'?`<label>🧤<input class="sqe" type="number" inputmode="numeric" min="0" max="999" value="${esc(p.conceded||0)}" aria-label="Goles encajados"></label><span style="font-size:15px;opacity:.8">goles encajados</span>`:''}<input class="sqq" maxlength="140" placeholder="Frase para su ficha" value="${esc(p.quote||'')}" aria-label="Frase"><div class="sqPh"><img class="sqpi" alt=""${p.id&&p.hasPhoto?` src="/api/squad-photo/${esc(p.id)}?v=${esc(p.photoV||0)}"`:' hidden'}><button type="button" class="ghost" data-sqph>📷 Foto</button><button type="button" class="ghost" data-sqphdel${p.id&&p.hasPhoto?'':' hidden'}>Quitar foto</button><input class="sqf" type="file" accept="image/*" hidden></div></div></div>`;
 $('#adminSquad').addEventListener('input',()=>{squadDirty=true});
 // Foto de la ficha: se recorta a 4:3 y se reduce en el navegador antes de guardarla
 document.addEventListener('click',e=>{
@@ -1552,14 +1619,14 @@ function openFicha(k){const p=(S.squad||[])[k];if(!p)return;
  const ph=$('#plPh');ph.style.backgroundImage='';ph.innerHTML='';
  if(p.hasPhoto&&p.id)ph.style.backgroundImage=`url(/api/squad-photo/${p.id}?v=${p.photoV||0})`;else ph.innerHTML='<img class="nofoto" src="escudo.png" alt="Sin foto todavía">';
  $('#plFr').textContent=p.quote?'“'+p.quote+'”':'';$('#plGl').textContent=p.goals||0;$('#plCRow').hidden=!(nrm(p.name)==='ANTONIO'&&p.conceded!=null);$('#plCo').textContent=p.conceded==null?0:p.conceded;$('#plDlg').showModal()}
-$('#pitch').addEventListener('click',e=>{const t=e.target.closest('.pl');if(t)openFicha(+t.dataset.pl)});
-$('#pitch').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('.pl');if(t){e.preventDefault();openFicha(+t.dataset.pl)}});
+$('#plantilla').addEventListener('click',e=>{const t=e.target.closest('.sqCard,.bnP');if(t)openFicha(+t.dataset.pl)});
+$('#sqLista').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('.sqCard');if(t){e.preventDefault();openFicha(+t.dataset.pl)}});
 $('#plX').onclick=()=>$('#plDlg').close();
 $('#plDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)$('#plDlg').close()});
 $('#addSq').onclick=()=>{const ad=$('#adminSquad');if(!ad.querySelector('.sqRow'))ad.innerHTML='';ad.insertAdjacentHTML('beforeend',sqRow());squadDirty=true;const l=ad.lastElementChild;l.scrollIntoView({block:'center',behavior:'smooth'});l.querySelector('.sqn').focus({preventScroll:true})};
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-sqdel]');if(!b)return;b.closest('.sqRow').remove();squadDirty=true});
 $('#saveSq').onclick=async e=>{const b=e.currentTarget;
- try{const squad=[...document.querySelectorAll('#adminSquad .sqRow')].map(r=>({n:r.querySelector('.sqn').value,name:r.querySelector('.sqm').value,x:r.querySelector('.sqx').value,y:r.querySelector('.sqy').value,c:r.querySelector('.sqc input').checked,id:r.dataset.id||undefined,goals:r.querySelector('.sqg').value,conceded:(r.querySelector('.sqe')||{}).value,quote:r.querySelector('.sqq').value,photo:r._photo}));
+ try{const squad=[...document.querySelectorAll('#adminSquad .sqRow')].map(r=>({n:r.querySelector('.sqn').value,name:r.querySelector('.sqm').value,x:r.querySelector('.sqx').value,y:r.querySelector('.sqy').value,c:r.querySelector('.sqc input').checked,id:r.dataset.id||undefined,goals:r.querySelector('.sqg').value,conceded:(r.querySelector('.sqe')||{}).value,quote:r.querySelector('.sqq').value,pos:r.querySelector('.sqpos').value,photo:r._photo}));
   await adm('/api/squad','PUT',{squad});squadDirty=false;$('#amsg').textContent='Plantilla guardada';flash(b);await load()}
  catch(err){$('#amsg').textContent=err.message}};
 // ---- Instalar como app + splash ----
